@@ -33,7 +33,7 @@ func TestDay01PartB(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	want := 0
+	want := 193050
 	if got != want {
 		t.Errorf("Day01PartB() = %d, want %d", got, want)
 	}
