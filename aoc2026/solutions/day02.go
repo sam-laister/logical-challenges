@@ -43,6 +43,66 @@ func findNext(start int, waypoint rune) (int, error) {
 }
 
 func Day02PartB(input string, verbose bool) (int, error) {
-	_ = strings.Split(input, "\n")
-	return 0, nil
+	countMap := make(map[rune]int)
+
+	for _, p := range input {
+		if countMap[p] == 0 {
+			countMap[p] = 1
+		} else {
+			countMap[p] += 1
+		}
+	}
+
+	ptr := 1
+	totalDist := 0
+	newOrder := ""
+
+	complete := false
+	for !complete {
+		maxDiff := 0
+		var maxKey rune
+		for k, _ := range countMap {
+			newMax, err := findNext(ptr, k)
+
+			if err != nil {
+				return 0, err
+			}
+
+			if newMax > maxDiff {
+				maxDiff = newMax
+				maxKey = k
+			}
+		}
+
+		if maxDiff == 0 {
+			return 0, fmt.Errorf("Failed to find max")
+		}
+
+		totalDist += maxDiff
+		ptr = (ptr + maxDiff) % WAYPOINTS_LEN
+
+		countMap[maxKey] -= 1
+		if countMap[maxKey] == 0 {
+			delete(countMap, maxKey)
+		}
+
+		newOrder += string(maxKey)
+
+		if verbose {
+			fmt.Printf("%s\n", newOrder)
+		}
+
+		empty := true
+		for range countMap {
+			// atleast one key left
+			empty = false
+			break
+		}
+
+		if empty {
+			complete = true
+		}
+	}
+
+	return totalDist, nil
 }
